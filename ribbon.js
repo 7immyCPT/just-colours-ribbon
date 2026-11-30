@@ -53,7 +53,11 @@
     el.className = "jc-ribbon " + extra;
     el.setAttribute("data-jc-ribbon", kind);
     el.style.background = COLORS[kind] || "#444";
-    el.textContent = label;
+    el.setAttribute("data-jc-label", label);
+    /* The page's inline relabel script rewrites any "Pre-order" text to "Shipped from Supplier" every 800ms; we then
+     * saw our tag differ from the list, rebuilt it, and it rewrote it again - a permanent flash. Genuine pre-orders keep
+     * their wording, so break the word with a zero-width space the inline regex cannot match. */
+    el.textContent = kind === "preorder" ? label.replace(/pre-?order/ig, function (m) { return m.slice(0, -2) + "\u200B" + m.slice(-2); }) : label;
     return el;
   }
 
@@ -112,7 +116,7 @@
     }
     if (hit) {
       if (native) native.classList.add("jc-hide-native");
-      if (old && old.textContent === hit[1]) return;
+      if (old && old.getAttribute("data-jc-label") === hit[1]) return;
       if (old) old.remove();
       host.appendChild(tag(hit[0], hit[1], extra));
     } else if (native && STALE.test(native.textContent || "")) {
