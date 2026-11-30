@@ -109,6 +109,8 @@
     var hit = items && items[id];
     var old = root.querySelector("[data-jc-ribbon]");
     if (hit && !allow[id]) root.classList.add("jc-supplier"); else root.classList.remove("jc-supplier");
+    /* Marker for the page's inline relabel script: it must leave genuine pre-orders alone. */
+    if (hit && hit[0] === "preorder") root.classList.add("jc-preorder"); else root.classList.remove("jc-preorder");
     if (hit && hit[0] === "supplier") reword(root);
     if (!(hit && hit[0] === "supplier")) {
       var stale = root.querySelector("[data-jc-note]");
