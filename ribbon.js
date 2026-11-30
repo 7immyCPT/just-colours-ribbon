@@ -36,8 +36,17 @@
     ".ins-tile__product-card .jc-ribbon{display:inline-block!important;padding:3px 9px!important;border-radius:3px!important;" +
     "font:600 12px/1.3 sans-serif!important;white-space:nowrap!important;color:#fff!important;letter-spacing:.2px!important;pointer-events:none!important;" +
     "position:absolute!important;top:8px!important;left:8px!important;z-index:30!important}" +
-    ".ins-tile__product-card .ins-tile__product-image{position:relative}";
+    ".ins-tile__product-card .ins-tile__product-image{position:relative}" +
+    /* No flash: until the status list is loaded and applied, keep Ecwid's native label invisible (visibility, so no
+     * layout shift). Otherwise its "Pre-order" wording shows first and is then swapped for ours. */
+    "html.jc-pending .ec-store .product-details__label-container," +
+    "html.jc-pending .ec-store .grid-product__label," +
+    "html.jc-pending .ins-tile__product-label{visibility:hidden!important}";
   document.head.appendChild(css);
+  var root = document.documentElement;
+  root.classList.add("jc-pending");
+  function ready() { root.classList.remove("jc-pending"); }
+  setTimeout(ready, 3000); /* safety: never leave labels hidden if the list is slow or fails */
 
   function tag(kind, label, extra) {
     var el = document.createElement("div");
@@ -166,6 +175,7 @@
 
   function start() {
     run();
+    ready();
     var t;
     new MutationObserver(function () { clearTimeout(t); t = setTimeout(run, 120); })
       .observe(document.body, { childList: true, subtree: true });
@@ -179,7 +189,7 @@
       .then(function (j) { (j.ids || []).forEach(function (i) { allow[String(i)] = 1; }); }).catch(function () {})
       .then(function () { return fetch(CFG.url, { cache: "no-cache" }); }).then(function (r) { return r.json(); })
       .then(function (j) { items = j.items || {}; start(); })
-      .catch(function () { /* no list -> do nothing, never break the shop */ });
+      .catch(function () { ready(); /* no list -> do nothing, never break the shop */ });
   }
   /* Ecwid re-renders grid cards after they load, which wipes the countdown app's ribbon + countdown but leaves its
      data-jcr marker, so the app thinks the card is done and never redraws it. Drop the marker when the overlay is gone. */
